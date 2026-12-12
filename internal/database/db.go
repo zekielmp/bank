@@ -3,6 +3,8 @@ package database
 import (
 	"database/sql"
 	"time"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 func ConnDB(dsn string) (*sql.DB, error) {

@@ -1,16 +1,36 @@
 package main
 
-import "net/http"
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+
+	"github.com/zekielmp/bank/internal/database"
+)
 
 type Application struct {
 }
 
 /* This is the entry point of the server application.*/
-func Server() {
-	srv := &http.Server{
-		Addr: ":8080",
-		// Handler: ,
+func Server() error {
+	/*Database connection string*/
+	dsn := os.Getenv("DB_DSN")
+
+	db, err := database.ConnDB(dsn)
+	if err != nil {
+		log.Fatalf("Failed to connect to database:%s", err.Error())
+	} else {
+		log.Printf("Database connected successfully")
 	}
 
-	srv.ListenAndServe()
+	defer db.Close()
+	/*Server configuration and initialization*/
+	PORT := os.Getenv("PORT")
+	srv := &http.Server{
+		Addr: fmt.Sprintf(":%s", PORT),
+		// Handler: ,
+	}
+	log.Printf("Bank running on Port:%s", PORT)
+	return srv.ListenAndServe()
 }
