@@ -25,6 +25,10 @@ func Server(app *Application) error {
 	}
 
 	defer db.Close()
+	if err := database.RunMigrations(db); err != nil {
+		log.Fatalf("migration failed: %v", err)
+	}
+
 	/*Server configuration and initialization*/
 	PORT := os.Getenv("PORT")
 	srv := &http.Server{
