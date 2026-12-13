@@ -13,9 +13,10 @@ type Application struct {
 }
 
 /* This is the entry point of the server application.*/
-func Server() error {
+func Server(app *Application) error {
 	/*Database connection string*/
 	dsn := os.Getenv("DB_DSN")
+	// dsn := "postgresql://postgres:password@localhost/agent"
 
 	db, err := database.ConnDB(dsn)
 	if err != nil {
@@ -31,6 +32,6 @@ func Server() error {
 		Addr: fmt.Sprintf(":%s", PORT),
 		// Handler: ,
 	}
-	log.Printf("Bank running on Port:%s", PORT)
+	log.Printf("Bank running on Port:%s", srv.Addr)
 	return srv.ListenAndServe()
 }

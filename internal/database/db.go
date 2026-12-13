@@ -8,7 +8,7 @@ import (
 )
 
 func ConnDB(dsn string) (*sql.DB, error) {
-	db, err := sql.Open("pqx", dsn)
+	db, err := sql.Open("pgx", dsn)
 	if err != nil {
 		return nil, err
 	}
@@ -20,6 +20,6 @@ func ConnDB(dsn string) (*sql.DB, error) {
 	db.SetConnMaxLifetime(30 * time.Minute)
 	db.SetMaxIdleConns(10)
 	db.SetMaxOpenConns(15)
-	db.SetConnMaxIdleTime(5*time.Minute)
+	db.SetConnMaxIdleTime(5 * time.Minute)
 	return db, nil
 }

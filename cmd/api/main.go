@@ -1,6 +1,19 @@
 package main
 
+import (
+	"log"
+
+	"github.com/joho/godotenv"
+)
+
+func init() {
+	if err := godotenv.Load(); err != nil {
+		log.Fatal("error loading .env file")
+	}
+}
+
 func main() {
-	// This is the entry point of the application.
-	// You can add your application logic here.
+	if err := Server(&Application{}); err != nil {
+		log.Fatalf("Server failed to start: %v", err)
+	}
 }
