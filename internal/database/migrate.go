@@ -27,7 +27,7 @@ func RunMigrations(sqlDB *sql.DB) error {
 	if err != nil {
 		return fmt.Errorf("migrate init: %w", err)
 	}
-	// Don't call m.Close(): it would close your shared *sql.DB.
+
 
 	if err := m.Up(); err != nil {
 		if errors.Is(err, migrate.ErrNoChange) {
