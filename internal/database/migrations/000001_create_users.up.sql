@@ -6,5 +6,3 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- 000001_create_users.down.sql
-DROP TABLE IF EXISTS users;
