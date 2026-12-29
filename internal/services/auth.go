@@ -19,9 +19,15 @@ func NewAuthService(db *sql.DB) *AuthService {
 	}
 }
 
-func (s *AuthService) CreateUser(user *models.User) error {
+func Context() context.Context {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
+
+	return ctx
+}
+
+func (s *AuthService) CreateUser(user *models.User) error {
+	ctx := Context()
 
 	query := ` insert into users
 	 (email,password,first_name, last_name,phone)
@@ -36,9 +42,31 @@ func (s *AuthService) CreateUser(user *models.User) error {
 	return nil
 }
 
-func (s *AuthService) GetUser(email, password string) (string, error) {
+func (s *AuthService) GetUser(email string) (*models.User, error) {
+	ctx := Context()
 
-	return "", nil
+	query := `
+	select id, first_name, last_name, password, 
+	phone, email, created_at, updated_at 
+	from users where email = $1;`
+
+	var user models.User
+
+	rows := s.db.QueryRowContext(ctx, query, email)
+	if err := rows.Scan(
+		&user.ID,
+		&user.FirstName,
+		&user.FirstName,
+		&user.LastName,
+		&user.Password,
+		&user.Phone,
+		&user.Email,
+		&user.CreatedAt,
+		&user.UpdatedAt,
+	); err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
 
 func (s *AuthService) RefreshToken(token string) (string, error) {
