@@ -14,6 +14,6 @@ func init() {
 
 func main() {
 	if err := Server(&Application{}); err != nil {
-		log.Fatalf("Server failed to start: %v", err)
+		log.Fatalf("%v", err)
 	}
 }

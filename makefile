@@ -4,7 +4,7 @@ export
 
 MIGRATIONS = internal/database/migrations
 
-# Fails fast with a clear message if DATABASE_URL isn't set
+# Fails fast with a clear message if DB_DSN isn't set
 check-env:
 	@test -n "$$DB_DSN" || (echo "DB_DSN is not set. Copy .env.example to .env" && exit 1)
 

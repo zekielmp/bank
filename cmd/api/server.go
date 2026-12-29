@@ -27,7 +27,6 @@ func Server(app *Application) error {
 	} else {
 		log.Printf("Database connected successfully")
 	}
-	defer db.Close()
 
 	go func() {
 		if err := database.RunMigrations(db); err != nil {
@@ -47,7 +46,7 @@ func Server(app *Application) error {
 		signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 		<-quit
 
-		log.Printf("Shurting down server")
+		log.Printf("Shutting down server")
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 
@@ -56,7 +55,12 @@ func Server(app *Application) error {
 		}
 
 		log.Printf("shutting down database")
+		if err := db.Close(); err != nil {
+			log.Printf("error closing database connection %s", err.Error())
+		}
+
 	}()
 	log.Printf("Bank running on Port %s", srv.Addr)
-	return srv.ListenAndServe()
+	err = srv.ListenAndServe()
+	return err
 }
