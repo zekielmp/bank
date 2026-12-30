@@ -42,3 +42,23 @@ func CreateWallet(userID, name, currency string) error {
 	return nil
 }
 
+func GetWalletByUserID(userID string) (*models.Wallet, error) {
+	ctx := Context()
+
+	var w models.Wallet
+
+	err := db.QueryRowContext(ctx, `
+		SELECT id, user_id, name, type, currency, status,
+		       available_balance, pending_balance, ledger_balance,
+		       single_transaction_limit, daily_limit, created_at, updated_at
+		FROM wallets WHERE user_id = $1`, userID).Scan(
+		&w.ID, &w.UserID, &w.Name, &w.Type, &w.Currency, &w.Status,
+		&w.Balance.Available, &w.Balance.Pending, &w.Balance.Ledger,
+		&w.Limits.SingleTransaction, &w.Limits.Daily, &w.CreatedAt, &w.UpdatedAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &w, nil
+}
