@@ -8,15 +8,10 @@ import (
 	"github.com/zekielmp/bank/internal/models"
 )
 
-type AuthService struct {
-	// Add any dependencies or configurations needed for the AuthService
-	db *sql.DB
-}
+var db *sql.DB
 
-func NewAuthService(db *sql.DB) *AuthService {
-	return &AuthService{
-		db: db,
-	}
+func InitDB(database *sql.DB) {
+	db = database
 }
 
 func Context() context.Context {
@@ -26,7 +21,7 @@ func Context() context.Context {
 	return ctx
 }
 
-func (s *AuthService) CreateUser(user *models.User) error {
+func CreateUser(user *models.User) error {
 	ctx := Context()
 
 	query := ` insert into users
@@ -34,7 +29,7 @@ func (s *AuthService) CreateUser(user *models.User) error {
 	 values ($1, $2, $3, $4, $5)
 	 returning id`
 
-	rows := s.db.QueryRowContext(ctx, query, user.Email, user.Password, user.FirstName, user.LastName, user.Phone)
+	rows := db.QueryRowContext(ctx, query, user.Email, user.Password, user.FirstName, user.LastName, user.Phone)
 	if err := rows.Scan(&user.ID); err != nil {
 		return err
 	}
@@ -42,7 +37,7 @@ func (s *AuthService) CreateUser(user *models.User) error {
 	return nil
 }
 
-func (s *AuthService) GetUser(email string) (*models.User, error) {
+func GetUser(email string) (*models.User, error) {
 	ctx := Context()
 
 	query := `
@@ -52,7 +47,7 @@ func (s *AuthService) GetUser(email string) (*models.User, error) {
 
 	var user models.User
 
-	rows := s.db.QueryRowContext(ctx, query, email)
+	rows := db.QueryRowContext(ctx, query, email)
 	if err := rows.Scan(
 		&user.ID,
 		&user.FirstName,
@@ -69,7 +64,4 @@ func (s *AuthService) GetUser(email string) (*models.User, error) {
 	return &user, nil
 }
 
-func (s *AuthService) RefreshToken(token string) (string, error) {
-	// Implement the logic for refreshing a JWT token using a refresh token
-	return "", nil
-}
+
